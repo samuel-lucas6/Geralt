@@ -6,140 +6,105 @@ defaults:
   run:
     working-directory: src
 
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
+
 jobs:
-  test-windows-x64:
-    runs-on: windows-latest
-    env:
-      DOTNET_CLI_TELEMETRY_OPTOUT: 1
-      DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
-    steps:
-    - uses: actions/checkout@v7
-    - name: Set up .NET
-      uses: actions/setup-dotnet@v6
-      with:
-        dotnet-version: |
-          10.0.x
-    - name: Install workloads
-      run: dotnet workload install ios tvos maccatalyst android
-    - run: dotnet --info
-    - name: Test (.NET 10.0/Debug)
-      run: dotnet test -f net10.0 -c Debug
-    - name: Test (.NET 10.0/Release)
-      run: dotnet test -f net10.0 -c Release
-    - name: Pack
-      run: dotnet pack -c Release
-    - name: Upload artifacts
-      uses: actions/upload-artifact@v7
-      with:
-        path: '**/*.nupkg'
+  test-native:
+    name: Test (${{ matrix.platform.name }})
+    runs-on: ${{ matrix.platform.runner }}
 
-  test-windows-arm64:
-    needs: test-windows-x64
-    runs-on: windows-11-arm
-    env:
-      DOTNET_CLI_TELEMETRY_OPTOUT: 1
-      DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
-    steps:
-    - uses: actions/checkout@v7
-    - name: Set up .NET
-      uses: actions/setup-dotnet@v6
-      with:
-        dotnet-version: |
-          10.0.x
-    - run: dotnet --info
-    - name: Test (.NET 10.0/Debug)
-      run: dotnet test -f net10.0 -c Debug
-    - name: Test (.NET 10.0/Release)
-      run: dotnet test -f net10.0 -c Release
+    strategy:
+      fail-fast: false
+      matrix:
+        platform:
+          - name: windows-x64
+            runner: windows-latest
+            workloads: true
+            pack: true
+          - name: windows-arm64
+            runner: windows-11-arm
+            workloads: false
+            pack: false
+          - name: linux-x64
+            runner: ubuntu-latest
+            workloads: false
+            pack: false
+          - name: linux-arm64
+            runner: ubuntu-26.04-arm
+            workloads: false
+            pack: false
+          - name: macos-x64
+            runner: macos-26-intel
+            workloads: false
+            pack: false
+          - name: macos-arm64
+            runner: macos-latest
+            workloads: false
+            pack: false
 
-  test-linux-x64:
-    needs: test-windows-arm64
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+
+      - name: Install workloads
+        if: matrix.platform.workloads
+        run: dotnet workload install ios tvos maccatalyst android
+
+      - run: dotnet --info
+
+      - name: Test (.NET 10.0/Debug)
+        run: dotnet test -f net10.0 -c Debug
+
+      - name: Test (.NET 10.0/Release)
+        run: dotnet test -f net10.0 -c Release
+
+      - name: Test (.NET 11.0/Debug)
+        run: dotnet test -f net11.0 -c Debug
+
+      - name: Test (.NET 11.0/Release)
+        run: dotnet test -f net11.0 -c Release
+
+      - name: Pack
+        if: matrix.platform.pack
+        run: dotnet pack -c Release
+
+      - name: Upload artifacts
+        if: matrix.platform.pack
+        uses: actions/upload-artifact@v7
+        with:
+          path: '**/*.nupkg'
+
+  test-linux-musl:
+    name: Test (Linux musl / ${{ matrix.sdk.framework }})
     runs-on: ubuntu-latest
-    env:
-      DOTNET_CLI_TELEMETRY_OPTOUT: 1
-      DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
-    steps:
-    - uses: actions/checkout@v7
-    - name: Set up .NET
-      uses: actions/setup-dotnet@v6
-      with:
-        dotnet-version: |
-          10.0.x
-    - run: dotnet --info
-    - name: Test (.NET 10.0/Debug)
-      run: dotnet test -f net10.0 -c Debug
-    - name: Test (.NET 10.0/Release)
-      run: dotnet test -f net10.0 -c Release
 
-  test-linux-arm64:
-    needs: test-linux-x64
-    runs-on: ubuntu-24.04-arm
-    env:
-      DOTNET_CLI_TELEMETRY_OPTOUT: 1
-      DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
-    steps:
-    - uses: actions/checkout@v7
-    - name: Set up .NET
-      uses: actions/setup-dotnet@v6
-      with:
-        dotnet-version: |
-          10.0.x
-    - run: dotnet --info
-    - name: Test (.NET 10.0/Debug)
-      run: dotnet test -f net10.0 -c Debug
-    - name: Test (.NET 10.0/Release)
-      run: dotnet test -f net10.0 -c Release
+    strategy:
+      fail-fast: false
+      matrix:
+        sdk:
+          - image: mcr.microsoft.com/dotnet/sdk:10.0-alpine
+            framework: net10.0
+          - image: mcr.microsoft.com/dotnet/sdk:11.0-alpine
+            framework: net11.0
 
-  test-macos-x64:
-    needs: test-linux-arm64
-    runs-on: macos-15-intel
-    env:
-      DOTNET_CLI_TELEMETRY_OPTOUT: 1
-      DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
-    steps:
-    - uses: actions/checkout@v7
-    - name: Set up .NET
-      uses: actions/setup-dotnet@v6
-      with:
-        dotnet-version: |
-          10.0.x
-    - run: dotnet --info
-    - name: Test (.NET 10.0/Debug)
-      run: dotnet test -f net10.0 -c Debug
-    - name: Test (.NET 10.0/Release)
-      run: dotnet test -f net10.0 -c Release
-
-  test-macos-arm64:
-    needs: test-macos-x64
-    runs-on: macos-latest
-    env:
-      DOTNET_CLI_TELEMETRY_OPTOUT: 1
-      DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
-    steps:
-    - uses: actions/checkout@v7
-    - name: Set up .NET
-      uses: actions/setup-dotnet@v6
-      with:
-        dotnet-version: |
-          10.0.x
-    - run: dotnet --info
-    - name: Test (.NET 10.0/Debug)
-      run: dotnet test -f net10.0 -c Debug
-    - name: Test (.NET 10.0/Release)
-      run: dotnet test -f net10.0 -c Release
-
-  test-linux-musl-x64:
-    needs: test-macos-arm64
-    runs-on: ubuntu-latest
     container:
-      image: mcr.microsoft.com/dotnet/sdk:10.0-alpine
-      env:
-        DOTNET_CLI_TELEMETRY_OPTOUT: 1
-        DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
+      image: ${{ matrix.sdk.image }}
+
     steps:
-    - uses: actions/checkout@v7
-    - run: dotnet --info
-    - name: Test (.NET 10.0/Debug)
-      run: dotnet test -f net10.0 -c Debug
-    - name: Test (.NET 10.0/Release)
-      run: dotnet test -f net10.0 -c Release
+      - uses: actions/checkout@v7
+
+      - run: dotnet --info
+
+      - name: Test (Debug)
+        run: dotnet test -f ${{ matrix.sdk.framework }} -c Debug
+
+      - name: Test (Release)
+        run: dotnet test -f ${{ matrix.sdk.framework }} -c Release
