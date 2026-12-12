@@ -1,3 +1,5 @@
+#pragma warning disable ECCSEC0001
+#pragma warning disable ECCSEC0002
 namespace Geralt.Tests;
 
 [TestClass]

@@ -1,4 +1,5 @@
-﻿namespace Geralt.Tests;
+﻿#pragma warning disable ECCSEC0002
+namespace Geralt.Tests;
 
 [TestClass]
 public class IncrementalEd25519phTests

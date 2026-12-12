@@ -3,6 +3,11 @@ using static Interop.Libsodium;
 
 namespace Geralt;
 
+[Obsolete(
+    "Standalone Ed25519 is NOT RECOMMENDED due to potential cryptanalytic advances against 256-bit elliptic curves. Migrate to a post-quantum signature scheme such as SLH-DSA, which Geralt plans to support once available in libsodium.",
+    error: false,
+    DiagnosticId = "ECCSEC0002",
+    UrlFormat = "https://words.filippo.io/nsa-advisory/")]
 public static class Ed25519
 {
     public const int PublicKeySize = crypto_sign_ed25519_PUBLICKEYBYTES;
