@@ -104,7 +104,7 @@ jobs:
       - run: dotnet --info
 
       - name: Test (Debug)
-        run: dotnet test -f ${{ matrix.sdk.framework }} -c Debug
+        run: dotnet test -f ${{ matrix.sdk.framework }} -c Debug -p:TargetFrameworks=${{ matrix.sdk.framework }}
 
       - name: Test (Release)
-        run: dotnet test -f ${{ matrix.sdk.framework }} -c Release
+        run: dotnet test -f ${{ matrix.sdk.framework }} -c Release -p:TargetFrameworks=${{ matrix.sdk.framework }}
