@@ -6,7 +6,7 @@ internal static partial class Interop
     // Unused constants/functions have been omitted
     internal static partial class Libsodium
     {
-        internal const string SODIUM_VERSION_STRING = "1.0.22";
+        internal const string SODIUM_VERSION_STRING = "1.0.23";
 
         [LibraryImport(DllName)]
         [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
