@@ -4,10 +4,10 @@ using static Interop.Libsodium;
 namespace Geralt;
 
 [Obsolete(
-    "Standalone X25519 is NOT RECOMMENDED due to potential cryptanalytic advances against 256-bit elliptic curves. Migrate to a hybrid post-quantum KEM such as X-Wing, which is supported in Geralt.",
+    "Standalone X25519 is NOT RECOMMENDED due to cryptanalytic advances against 256-bit elliptic curves. Migrate to a hybrid post-quantum KEM such as X-Wing, which is supported in Geralt.",
     error: false,
     DiagnosticId = "ECCSEC0001",
-    UrlFormat = "https://words.filippo.io/nsa-advisory/")]
+    UrlFormat = "https://csrc.nist.gov/News/2026/accelerating-cryptographic-algorithm-transition")]
 public static class X25519
 {
     public const int PublicKeySize = crypto_kx_PUBLICKEYBYTES;
